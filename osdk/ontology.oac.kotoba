@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-xlsx
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamixlsxspreadsheet.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-xlsx")
+  (:iri-base "https://itonami.cloud/ns/itonami-xlsx-spreadsheet#")
+
+  (class :itonami-xlsx-spreadsheet/WorkbookDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-xlsx-spreadsheet/DomainGovernedArtifact])
+    (:primary-key :itonami-xlsx-spreadsheet/entityId)
+    (:required [:itonami-xlsx-spreadsheet/entityId :itonami-xlsx-spreadsheet/fileName :itonami-xlsx-spreadsheet/sheetCount :itonami-xlsx-spreadsheet/lastModified :itonami-xlsx-spreadsheet/isLocked])
+    (:invariant "A WorkbookDocument must exist before any WorksheetSheet or OoxmlArtifact can be linked to it.")
+    (:meaning "governance"))
+
+  (class :itonami-xlsx-spreadsheet/WorksheetSheet
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-xlsx-spreadsheet/DomainGovernedArtifact])
+    (:primary-key :itonami-xlsx-spreadsheet/entityId)
+    (:required [:itonami-xlsx-spreadsheet/entityId :itonami-xlsx-spreadsheet/sheetName :itonami-xlsx-spreadsheet/rowExtent :itonami-xlsx-spreadsheet/columnExtent :itonami-xlsx-spreadsheet/isVisible])
+    (:invariant "A CellRecord's cellReference must conform to A1-style notation and must belong to exactly one parent WorksheetSheet.")
+    (:meaning "validation"))
+
+  (class :itonami-xlsx-spreadsheet/CellRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-xlsx-spreadsheet/DomainGovernedArtifact])
+    (:primary-key :itonami-xlsx-spreadsheet/entityId)
+    (:required [:itonami-xlsx-spreadsheet/entityId :itonami-xlsx-spreadsheet/cellReference :itonami-xlsx-spreadsheet/rawValue :itonami-xlsx-spreadsheet/formulaText :itonami-xlsx-spreadsheet/computedValue :itonami-xlsx-spreadsheet/hasComment])
+    (:invariant "A FormulaEngineRule marked isNative=true must not be modified by user-defined action types.")
+    (:meaning "computation"))
+
+  (class :itonami-xlsx-spreadsheet/FormulaEngineRule
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-xlsx-spreadsheet/DomainGovernedArtifact])
+    (:primary-key :itonami-xlsx-spreadsheet/entityId)
+    (:required [:itonami-xlsx-spreadsheet/entityId :itonami-xlsx-spreadsheet/functionName :itonami-xlsx-spreadsheet/arity :itonami-xlsx-spreadsheet/isNative :itonami-xlsx-spreadsheet/lastEvaluated])
+    (:invariant "An EditorSession with isActive=false must not have any pending cell mutations.")
+    (:meaning "access-control"))
+
+  (class :itonami-xlsx-spreadsheet/OoxmlArtifact
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-xlsx-spreadsheet/DomainGovernedArtifact])
+    (:primary-key :itonami-xlsx-spreadsheet/entityId)
+    (:required [:itonami-xlsx-spreadsheet/entityId :itonami-xlsx-spreadsheet/partName :itonami-xlsx-spreadsheet/contentType :itonami-xlsx-spreadsheet/byteSize :itonami-xlsx-spreadsheet/parseTimestamp])
+    (:invariant "An OoxmlArtifact's parseTimestamp must be later than its parent WorkbookDocument's lastModified timestamp.")
+    (:meaning "provenance"))
+
+  (class :itonami-xlsx-spreadsheet/EditorSession
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-xlsx-spreadsheet/DomainGovernedArtifact])
+    (:primary-key :itonami-xlsx-spreadsheet/entityId)
+    (:required [:itonami-xlsx-spreadsheet/entityId :itonami-xlsx-spreadsheet/sessionToken :itonami-xlsx-spreadsheet/activeCellRange :itonami-xlsx-spreadsheet/clipboardPayload :itonami-xlsx-spreadsheet/isActive])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A user editing session tracking state, selection, and clipboard operations."))
+
+  (relation :itonami-xlsx-spreadsheet/workbookContainsSheet
+    (:from :itonami-xlsx-spreadsheet/WorkbookDocument)
+    (:to :itonami-xlsx-spreadsheet/WorksheetSheet)
+    (:foreign-key :itonami-xlsx-spreadsheet/entityId))
+
+  (relation :itonami-xlsx-spreadsheet/sheetContainsCell
+    (:from :itonami-xlsx-spreadsheet/WorksheetSheet)
+    (:to :itonami-xlsx-spreadsheet/CellRecord)
+    (:foreign-key :itonami-xlsx-spreadsheet/entityId))
+
+  (relation :itonami-xlsx-spreadsheet/cellReferencesFormula
+    (:from :itonami-xlsx-spreadsheet/CellRecord)
+    (:to :itonami-xlsx-spreadsheet/FormulaEngineRule)
+    (:foreign-key :itonami-xlsx-spreadsheet/entityId))
+
+  (relation :itonami-xlsx-spreadsheet/workbookParsedAsOoxml
+    (:from :itonami-xlsx-spreadsheet/WorkbookDocument)
+    (:to :itonami-xlsx-spreadsheet/OoxmlArtifact)
+    (:foreign-key :itonami-xlsx-spreadsheet/entityId))
+
+  (relation :itonami-xlsx-spreadsheet/sessionEditsWorkbook
+    (:from :itonami-xlsx-spreadsheet/EditorSession)
+    (:to :itonami-xlsx-spreadsheet/WorkbookDocument)
+    (:foreign-key :itonami-xlsx-spreadsheet/entityId))
+
+  (action :itonami-xlsx-spreadsheet/create-workbook-document
+    (:target :itonami-xlsx-spreadsheet/WorkbookDocument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Instantiate a new workbook document from an uploaded XLSX file or blank template."))
+
+  (action :itonami-xlsx-spreadsheet/update-cell-value
+    (:target :itonami-xlsx-spreadsheet/CellRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Set or modify the raw value or formula of a specific cell record."))
+
+  (action :itonami-xlsx-spreadsheet/evaluate-formula-rule
+    (:target :itonami-xlsx-spreadsheet/FormulaEngineRule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Trigger re-evaluation of a formula engine rule and propagate computed values."))
+
+  (action :itonami-xlsx-spreadsheet/parse-ooxml-artifact
+    (:target :itonami-xlsx-spreadsheet/OoxmlArtifact)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run the OOXML parser on a workbook part to extract structured metadata."))
+
+  (action :itonami-xlsx-spreadsheet/activate-editor-session
+    (:target :itonami-xlsx-spreadsheet/EditorSession)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Open or resume an editing session bound to a workbook document."))
+
+)

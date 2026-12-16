@@ -11,16 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace parseOoxmlArtifact {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    byteSize: {
-      displayName: 'ByteSize';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
-    };
-    contentType: {
-      displayName: 'ContentType';
-      multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -47,20 +41,50 @@ export namespace parseOoxmlArtifact {
       nullable: false;
       type: 'string';
     };
+    fileSizeBytes: {
+      displayName: 'FileSizeBytes';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    parseTimestamp: {
-      displayName: 'ParseTimestamp';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    parsedAt: {
+      displayName: 'ParsedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    partName: {
-      displayName: 'PartName';
+    parseStatus: {
+      displayName: 'ParseStatus';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    sharedStringsCount: {
+      displayName: 'SharedStringsCount';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    sourceFilename: {
+      displayName: 'SourceFilename';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -80,12 +104,10 @@ export namespace parseOoxmlArtifact {
   };
 
   /**
-   * Run the OOXML parser on a workbook part to extract structured metadata.
+   * Parses an uploaded XLSX file into an OoxmlArtifact, extracting shared strings, sheet structure, and cell data for downstream workbook creation.
    */
   export interface Params {
-    readonly byteSize: ActionParam.PrimitiveType<'integer'>;
-
-    readonly contentType: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -95,11 +117,21 @@ export namespace parseOoxmlArtifact {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly fileSizeBytes: ActionParam.PrimitiveType<'integer'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly parseTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly partName: ActionParam.PrimitiveType<'string'>;
+    readonly parsedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly parseStatus: ActionParam.PrimitiveType<'string'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly sharedStringsCount?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly sourceFilename: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace parseOoxmlArtifact {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Run the OOXML parser on a workbook part to extract structured metadata.
+     * Parses an uploaded XLSX file into an OoxmlArtifact, extracting shared strings, sheet structure, and cell data for downstream workbook creation.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: parseOoxmlArtifact.Params,
@@ -124,28 +156,32 @@ export namespace parseOoxmlArtifact {
 }
 
 /**
- * Run the OOXML parser on a workbook part to extract structured metadata.
+ * Parses an uploaded XLSX file into an OoxmlArtifact, extracting shared strings, sheet structure, and cell data for downstream workbook creation.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} byteSize
- * @param {ActionParam.PrimitiveType<"string">} contentType
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"integer">} fileSizeBytes
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [parseTimestamp]
- * @param {ActionParam.PrimitiveType<"string">} partName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [parsedAt]
+ * @param {ActionParam.PrimitiveType<"string">} parseStatus
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} [sharedStringsCount]
+ * @param {ActionParam.PrimitiveType<"string">} sourceFilename
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface parseOoxmlArtifact extends ActionDefinition<parseOoxmlArtifact.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'parseOoxmlArtifact';
-    description: 'Run the OOXML parser on a workbook part to extract structured metadata.';
+    description: 'Parses an uploaded XLSX file into an OoxmlArtifact, extracting shared strings, sheet structure, and cell data for downstream workbook creation.';
     displayName: 'Parse OOXML Artifact';
     modifiedEntities: {
       OoxmlArtifact: {

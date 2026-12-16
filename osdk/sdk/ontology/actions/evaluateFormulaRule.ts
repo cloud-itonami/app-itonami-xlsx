@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace evaluateFormulaRule {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    arity: {
-      displayName: 'Arity';
+    allowedFunctions: {
+      displayName: 'AllowedFunctions';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    coercionEnabled: {
+      displayName: 'CoercionEnabled';
+      multiplicity: false;
+      nullable: false;
+      type: 'boolean';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -35,14 +47,14 @@ export namespace evaluateFormulaRule {
       nullable: false;
       type: 'string';
     };
+    errorThreshold: {
+      displayName: 'ErrorThreshold';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    functionName: {
-      displayName: 'FunctionName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -53,17 +65,29 @@ export namespace evaluateFormulaRule {
       nullable: false;
       type: 'string';
     };
-    isNative: {
-      displayName: 'IsNative';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
-    lastEvaluated: {
-      displayName: 'LastEvaluated';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    ruleName: {
+      displayName: 'RuleName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,10 +104,14 @@ export namespace evaluateFormulaRule {
   };
 
   /**
-   * Trigger re-evaluation of a formula engine rule and propagate computed values.
+   * Runs the formula engine against a FormulaEngineRule to validate or execute formula expressions across linked CellRecords.
    */
   export interface Params {
-    readonly arity: ActionParam.PrimitiveType<'integer'>;
+    readonly allowedFunctions: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly coercionEnabled: ActionParam.PrimitiveType<'boolean'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -91,15 +119,19 @@ export namespace evaluateFormulaRule {
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly executionMode: ActionParam.PrimitiveType<'string'>;
+    readonly errorThreshold?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly functionName: ActionParam.PrimitiveType<'string'>;
+    readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isNative: ActionParam.PrimitiveType<'boolean'>;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastEvaluated?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly ruleName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace evaluateFormulaRule {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Trigger re-evaluation of a formula engine rule and propagate computed values.
+     * Runs the formula engine against a FormulaEngineRule to validate or execute formula expressions across linked CellRecords.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: evaluateFormulaRule.Params,
@@ -124,28 +156,32 @@ export namespace evaluateFormulaRule {
 }
 
 /**
- * Trigger re-evaluation of a formula engine rule and propagate computed values.
+ * Runs the formula engine against a FormulaEngineRule to validate or execute formula expressions across linked CellRecords.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} arity
+ * @param {ActionParam.PrimitiveType<"string">} allowedFunctions
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"boolean">} coercionEnabled
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"double">} [errorThreshold]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} functionName
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isNative
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastEvaluated]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} ruleName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface evaluateFormulaRule extends ActionDefinition<evaluateFormulaRule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'evaluateFormulaRule';
-    description: 'Trigger re-evaluation of a formula engine rule and propagate computed values.';
+    description: 'Runs the formula engine against a FormulaEngineRule to validate or execute formula expressions across linked CellRecords.';
     displayName: 'Evaluate Formula Rule';
     modifiedEntities: {
       FormulaEngineRule: {

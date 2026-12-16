@@ -17,35 +17,46 @@ import type {
 
 export namespace EditorSession {
   export type PropertyKeys =
-    | 'activeCellRange'
-    | 'clipboardPayload'
+    | 'activeCellReference'
+    | 'canonicalTargetId'
+    | 'clipboardActive'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'selectionRange'
     | 'sessionToken'
+    | 'startedAt'
+    | 'undoDepth'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly editingSession: WorkbookDocument.ObjectSet;
+    readonly editedWorkbooks: WorkbookDocument.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ActiveCellRange'
+     *   display name: 'ActiveCellReference'
      */
-    readonly activeCellRange: $PropType['string'] | undefined;
+    readonly activeCellReference: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ClipboardPayload'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly clipboardPayload: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ClipboardActive'
+     */
+    readonly clipboardActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +90,39 @@ export namespace EditorSession {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SelectionRange'
+     */
+    readonly selectionRange: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SessionToken'
      */
     readonly sessionToken: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UndoDepth'
+     */
+    readonly undoDepth: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +165,7 @@ export interface EditorSession extends $ObjectTypeDefinition {
     strictProps: EditorSession.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EditorSession';
-    description: 'A user editing session tracking state, selection, and clipboard operations.';
+    description: 'An active editing session bound to a WorkbookDocument, tracking user interaction state, clipboard operations, and undo/redo history.';
     displayName: 'Editor Session';
     icon: {
       type: 'blueprint';
@@ -139,13 +174,13 @@ export interface EditorSession extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      editingSession: $ObjectMetadata.Link<WorkbookDocument, true>;
+      editedWorkbooks: $ObjectMetadata.Link<WorkbookDocument, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +189,21 @@ export interface EditorSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActiveCellRange'
+       *   display name: 'ActiveCellReference'
        */
-      activeCellRange: $PropertyDef<'string', 'nullable', 'single'>;
+      activeCellReference: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ClipboardPayload'
+       *   display name: 'CanonicalTargetId'
        */
-      clipboardPayload: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ClipboardActive'
+       */
+      clipboardActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +237,39 @@ export interface EditorSession extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SelectionRange'
+       */
+      selectionRange: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SessionToken'
        */
       sessionToken: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UndoDepth'
+       */
+      undoDepth: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -18,25 +18,35 @@ import type {
 
 export namespace CellRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'cellReference'
-    | 'computedValue'
+    | 'cellValue'
+    | 'columnIndex'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'formulaText'
     | 'governanceStatus'
-    | 'hasComment'
-    | 'rawValue'
+    | 'hasFormula'
+    | 'numericValue'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'rowIndex'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly childCells: $SingleLinkAccessor<WorksheetSheet>;
-    readonly referencingCell: FormulaEngineRule.ObjectSet;
+    readonly appliedRules: FormulaEngineRule.ObjectSet;
+    readonly parentSheet: $SingleLinkAccessor<WorksheetSheet>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,9 +56,15 @@ export namespace CellRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ComputedValue'
+     *   display name: 'CellValue'
      */
-    readonly computedValue: $PropType['double'] | undefined;
+    readonly cellValue: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ColumnIndex'
+     */
+    readonly columnIndex: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -76,27 +92,39 @@ export namespace CellRecord {
     /**
      *   property status: active
      *
-     *   display name: 'FormulaText'
-     */
-    readonly formulaText: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'HasComment'
+     *   display name: 'HasFormula'
      */
-    readonly hasComment: $PropType['boolean'] | undefined;
+    readonly hasFormula: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RawValue'
+     *   display name: 'NumericValue'
      */
-    readonly rawValue: $PropType['string'] | undefined;
+    readonly numericValue: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RowIndex'
+     */
+    readonly rowIndex: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +167,7 @@ export interface CellRecord extends $ObjectTypeDefinition {
     strictProps: CellRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CellRecord';
-    description: 'A single cell within a worksheet holding a value, formula, or comment.';
+    description: 'A single cell within a WorksheetSheet, storing its value, type, formatting, and formula reference.';
     displayName: 'Cell Record';
     icon: {
       type: 'blueprint';
@@ -148,19 +176,25 @@ export interface CellRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      childCells: $ObjectMetadata.Link<WorksheetSheet, false>;
-      referencingCell: $ObjectMetadata.Link<FormulaEngineRule, true>;
+      appliedRules: $ObjectMetadata.Link<FormulaEngineRule, true>;
+      parentSheet: $ObjectMetadata.Link<WorksheetSheet, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -170,9 +204,15 @@ export interface CellRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ComputedValue'
+       *   display name: 'CellValue'
        */
-      computedValue: $PropertyDef<'double', 'nullable', 'single'>;
+      cellValue: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ColumnIndex'
+       */
+      columnIndex: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,27 +240,39 @@ export interface CellRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FormulaText'
-       */
-      formulaText: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'HasComment'
+       *   display name: 'HasFormula'
        */
-      hasComment: $PropertyDef<'boolean', 'nullable', 'single'>;
+      hasFormula: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RawValue'
+       *   display name: 'NumericValue'
        */
-      rawValue: $PropertyDef<'string', 'nullable', 'single'>;
+      numericValue: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RowIndex'
+       */
+      rowIndex: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -17,35 +17,33 @@ import type {
 
 export namespace OoxmlArtifact {
   export type PropertyKeys =
-    | 'byteSize'
-    | 'contentType'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'fileSizeBytes'
     | 'governanceStatus'
-    | 'parseTimestamp'
-    | 'partName'
+    | 'ontologyVerificationState'
+    | 'parsedAt'
+    | 'parseStatus'
+    | 'repositoryAnchorId'
+    | 'sharedStringsCount'
+    | 'sourceFilename'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly parsedParts: $SingleLinkAccessor<WorkbookDocument>;
+    readonly producedWorkbooks: WorkbookDocument.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ByteSize'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly byteSize: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ContentType'
-     */
-    readonly contentType: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +71,51 @@ export namespace OoxmlArtifact {
     /**
      *   property status: active
      *
+     *   display name: 'FileSizeBytes'
+     */
+    readonly fileSizeBytes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ParseTimestamp'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly parseTimestamp: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PartName'
+     *   display name: 'ParsedAt'
      */
-    readonly partName: $PropType['string'] | undefined;
+    readonly parsedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ParseStatus'
+     */
+    readonly parseStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SharedStringsCount'
+     */
+    readonly sharedStringsCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceFilename'
+     */
+    readonly sourceFilename: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface OoxmlArtifact extends $ObjectTypeDefinition {
     strictProps: OoxmlArtifact.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OoxmlArtifact';
-    description: 'An Open Office XML package artifact parsed from the XLSX binary structure.';
+    description: 'A parsed OOXML (Office Open XML) artifact produced during XLSX import or export, containing structural metadata about the source file.';
     displayName: 'OOXML Artifact';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface OoxmlArtifact extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      parsedParts: $ObjectMetadata.Link<WorkbookDocument, false>;
+      producedWorkbooks: $ObjectMetadata.Link<WorkbookDocument, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +182,9 @@ export interface OoxmlArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ByteSize'
+       *   display name: 'CanonicalTargetId'
        */
-      byteSize: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ContentType'
-       */
-      contentType: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +212,51 @@ export interface OoxmlArtifact extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FileSizeBytes'
+       */
+      fileSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ParseTimestamp'
+       *   display name: 'OntologyVerificationState'
        */
-      parseTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PartName'
+       *   display name: 'ParsedAt'
        */
-      partName: $PropertyDef<'string', 'nullable', 'single'>;
+      parsedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ParseStatus'
+       */
+      parseStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SharedStringsCount'
+       */
+      sharedStringsCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceFilename'
+       */
+      sourceFilename: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

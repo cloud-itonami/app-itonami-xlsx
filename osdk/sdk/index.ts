@@ -14,6 +14,8 @@ export {
   CellRecord,
   EditorSession,
   FormulaEngineRule,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   OoxmlArtifact,
   WorkbookDocument,
   WorksheetSheet,

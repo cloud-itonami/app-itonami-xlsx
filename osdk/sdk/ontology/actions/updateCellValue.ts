@@ -11,17 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace updateCellValue {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     cellReference: {
       displayName: 'CellReference';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    computedValue: {
-      displayName: 'ComputedValue';
+    cellValue: {
+      displayName: 'CellValue';
       multiplicity: false;
       nullable: true;
-      type: 'double';
+      type: 'string';
+    };
+    columnIndex: {
+      displayName: 'ColumnIndex';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,29 +59,41 @@ export namespace updateCellValue {
       nullable: false;
       type: 'string';
     };
-    formulaText: {
-      displayName: 'FormulaText';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    hasComment: {
-      displayName: 'HasComment';
+    hasFormula: {
+      displayName: 'HasFormula';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    rawValue: {
-      displayName: 'RawValue';
+    numericValue: {
+      displayName: 'NumericValue';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    rowIndex: {
+      displayName: 'RowIndex';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,12 +110,16 @@ export namespace updateCellValue {
   };
 
   /**
-   * Set or modify the raw value or formula of a specific cell record.
+   * Updates the cellValue, numericValue, and formulaText of a CellRecord, triggering formula re-evaluation if the cell has a formula.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly cellReference: ActionParam.PrimitiveType<'string'>;
 
-    readonly computedValue?: ActionParam.PrimitiveType<'double'> | null;
+    readonly cellValue?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly columnIndex: ActionParam.PrimitiveType<'integer'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -101,13 +129,17 @@ export namespace updateCellValue {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly formulaText: ActionParam.PrimitiveType<'string'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly hasComment?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly hasFormula?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly rawValue: ActionParam.PrimitiveType<'string'>;
+    readonly numericValue?: ActionParam.PrimitiveType<'double'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly rowIndex: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +149,7 @@ export namespace updateCellValue {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Set or modify the raw value or formula of a specific cell record.
+     * Updates the cellValue, numericValue, and formulaText of a CellRecord, triggering formula re-evaluation if the cell has a formula.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: updateCellValue.Params,
@@ -132,29 +164,33 @@ export namespace updateCellValue {
 }
 
 /**
- * Set or modify the raw value or formula of a specific cell record.
+ * Updates the cellValue, numericValue, and formulaText of a CellRecord, triggering formula re-evaluation if the cell has a formula.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"string">} cellReference
- * @param {ActionParam.PrimitiveType<"double">} [computedValue]
+ * @param {ActionParam.PrimitiveType<"string">} [cellValue]
+ * @param {ActionParam.PrimitiveType<"integer">} columnIndex
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"string">} formulaText
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [hasComment]
- * @param {ActionParam.PrimitiveType<"string">} rawValue
+ * @param {ActionParam.PrimitiveType<"boolean">} [hasFormula]
+ * @param {ActionParam.PrimitiveType<"double">} [numericValue]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} rowIndex
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface updateCellValue extends ActionDefinition<updateCellValue.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'updateCellValue';
-    description: 'Set or modify the raw value or formula of a specific cell record.';
+    description: 'Updates the cellValue, numericValue, and formulaText of a CellRecord, triggering formula re-evaluation if the cell has a formula.';
     displayName: 'Update Cell Value';
     modifiedEntities: {
       CellRecord: {

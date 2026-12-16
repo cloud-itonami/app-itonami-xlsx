@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateEditorSession {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    activeCellRange: {
-      displayName: 'ActiveCellRange';
+    activeCellReference: {
+      displayName: 'ActiveCellReference';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    clipboardPayload: {
-      displayName: 'ClipboardPayload';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    clipboardActive: {
+      displayName: 'ClipboardActive';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,17 +59,41 @@ export namespace activateEditorSession {
       nullable: false;
       type: 'string';
     };
-    isActive: {
-      displayName: 'IsActive';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    selectionRange: {
+      displayName: 'SelectionRange';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     sessionToken: {
       displayName: 'SessionToken';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    startedAt: {
+      displayName: 'StartedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
+    undoDepth: {
+      displayName: 'UndoDepth';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,12 +110,14 @@ export namespace activateEditorSession {
   };
 
   /**
-   * Open or resume an editing session bound to a workbook document.
+   * Creates or reactivates an EditorSession bound to a WorkbookDocument, initializing clipboard state and undo/redo history.
    */
   export interface Params {
-    readonly activeCellRange: ActionParam.PrimitiveType<'string'>;
+    readonly activeCellReference: ActionParam.PrimitiveType<'string'>;
 
-    readonly clipboardPayload: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly clipboardActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,9 +129,17 @@ export namespace activateEditorSession {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly selectionRange: ActionParam.PrimitiveType<'string'>;
 
     readonly sessionToken: ActionParam.PrimitiveType<'string'>;
+
+    readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly undoDepth?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +149,7 @@ export namespace activateEditorSession {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Open or resume an editing session bound to a workbook document.
+     * Creates or reactivates an EditorSession bound to a WorkbookDocument, initializing clipboard state and undo/redo history.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateEditorSession.Params,
@@ -124,28 +164,33 @@ export namespace activateEditorSession {
 }
 
 /**
- * Open or resume an editing session bound to a workbook document.
+ * Creates or reactivates an EditorSession bound to a WorkbookDocument, initializing clipboard state and undo/redo history.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} activeCellRange
- * @param {ActionParam.PrimitiveType<"string">} clipboardPayload
+ * @param {ActionParam.PrimitiveType<"string">} activeCellReference
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"boolean">} [clipboardActive]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} selectionRange
  * @param {ActionParam.PrimitiveType<"string">} sessionToken
+ * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} [undoDepth]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateEditorSession extends ActionDefinition<activateEditorSession.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateEditorSession';
-    description: 'Open or resume an editing session bound to a workbook document.';
+    description: 'Creates or reactivates an EditorSession bound to a WorkbookDocument, initializing clipboard state and undo/redo history.';
     displayName: 'Activate Editor Session';
     modifiedEntities: {
       EditorSession: {

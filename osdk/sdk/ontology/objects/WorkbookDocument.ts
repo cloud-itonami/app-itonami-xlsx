@@ -2,8 +2,10 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { WorksheetSheet } from './WorksheetSheet.js';
-import type { OoxmlArtifact } from './OoxmlArtifact.js';
 import type { EditorSession } from './EditorSession.js';
+import type { OoxmlArtifact } from './OoxmlArtifact.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,31 +21,47 @@ import type {
 
 export namespace WorkbookDocument {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'documentName'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'fileName'
     | 'governanceStatus'
-    | 'isLocked'
-    | 'lastModified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sheetCount'
+    | 'statusLabel'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly editedWorkbooks: $SingleLinkAccessor<EditorSession>;
-    readonly parentWorkbook: WorksheetSheet.ObjectSet;
-    readonly parentWorkbookViaWorkbookParsedAsOoxml: OoxmlArtifact.ObjectSet;
+    readonly activeSessions: $SingleLinkAccessor<EditorSession>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly sheetRecords: WorksheetSheet.ObjectSet;
+    readonly sourceArtifact: $SingleLinkAccessor<OoxmlArtifact>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DocumentName'
+     */
+    readonly documentName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -65,33 +83,33 @@ export namespace WorkbookDocument {
     /**
      *   property status: active
      *
-     *   display name: 'FileName'
-     */
-    readonly fileName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IsLocked'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isLocked: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastModified'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly lastModified: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SheetCount'
      */
     readonly sheetCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StatusLabel'
+     */
+    readonly statusLabel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +152,7 @@ export interface WorkbookDocument extends $ObjectTypeDefinition {
     strictProps: WorkbookDocument.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WorkbookDocument';
-    description: 'A top-level XLSX workbook artifact containing one or more sheets and metadata.';
+    description: 'A top-level XLSX workbook artifact managed by the Itonami editor, containing one or more worksheets and governed by validation and execution-mode policies.';
     displayName: 'Workbook Document';
     icon: {
       type: 'blueprint';
@@ -143,15 +161,17 @@ export interface WorkbookDocument extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      editedWorkbooks: $ObjectMetadata.Link<EditorSession, false>;
-      parentWorkbook: $ObjectMetadata.Link<WorksheetSheet, true>;
-      parentWorkbookViaWorkbookParsedAsOoxml: $ObjectMetadata.Link<OoxmlArtifact, true>;
+      activeSessions: $ObjectMetadata.Link<EditorSession, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      sheetRecords: $ObjectMetadata.Link<WorksheetSheet, true>;
+      sourceArtifact: $ObjectMetadata.Link<OoxmlArtifact, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -160,9 +180,21 @@ export interface WorkbookDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DocumentName'
+       */
+      documentName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,33 +216,33 @@ export interface WorkbookDocument extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FileName'
-       */
-      fileName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsLocked'
+       *   display name: 'OntologyVerificationState'
        */
-      isLocked: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastModified'
+       *   display name: 'RepositoryAnchorId'
        */
-      lastModified: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SheetCount'
        */
       sheetCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StatusLabel'
+       */
+      statusLabel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

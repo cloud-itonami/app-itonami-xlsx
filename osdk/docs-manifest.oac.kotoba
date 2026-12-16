@@ -1,0 +1,30 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-xlsx
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.itonamixlsxontology.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-xlsx")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 3)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 8927)
+    (:md/sha256 "be11c66046db204da506f0fa09f3b6515baa99d3f7899a8d4a4a688c7f8691fc"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "COMPATIBILITY.md")
+    (:md/role :doc)
+    (:md/bytes 9394)
+    (:md/sha256 "fa39147372d22fe6f3c0b01608c285cf8b28af4e5c2165b0520ef5e8e97bf8e8"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "COVERAGE.md")
+    (:md/role :doc)
+    (:md/bytes 11898)
+    (:md/sha256 "0e5227bc4de9516d3230086b4eedc529a9a319cde39c1d1b082d95e5396104a9"))
+
+)

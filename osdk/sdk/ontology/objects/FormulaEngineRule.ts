@@ -17,29 +17,45 @@ import type {
 
 export namespace FormulaEngineRule {
   export type PropertyKeys =
-    | 'arity'
+    | 'allowedFunctions'
+    | 'canonicalTargetId'
+    | 'coercionEnabled'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
+    | 'errorThreshold'
     | 'executionMode'
-    | 'functionName'
     | 'governanceStatus'
-    | 'isNative'
-    | 'lastEvaluated'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'ruleName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly referencedRules: $SingleLinkAccessor<CellRecord>;
+    readonly referencingCell: $SingleLinkAccessor<CellRecord>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'Arity'
+     *   display name: 'AllowedFunctions'
      */
-    readonly arity: $PropType['integer'] | undefined;
+    readonly allowedFunctions: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CoercionEnabled'
+     */
+    readonly coercionEnabled: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
@@ -61,15 +77,15 @@ export namespace FormulaEngineRule {
     /**
      *   property status: active
      *
-     *   display name: 'ExecutionMode'
+     *   display name: 'ErrorThreshold'
      */
-    readonly executionMode: $PropType['string'] | undefined;
+    readonly errorThreshold: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'FunctionName'
+     *   display name: 'ExecutionMode'
      */
-    readonly functionName: $PropType['string'] | undefined;
+    readonly executionMode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +95,27 @@ export namespace FormulaEngineRule {
     /**
      *   property status: active
      *
-     *   display name: 'IsNative'
+     *   display name: 'IsActive'
      */
-    readonly isNative: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastEvaluated'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly lastEvaluated: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RuleName'
+     */
+    readonly ruleName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +158,7 @@ export interface FormulaEngineRule extends $ObjectTypeDefinition {
     strictProps: FormulaEngineRule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FormulaEngineRule';
-    description: 'A rule or function definition within the formula evaluation engine.';
+    description: 'A rule governing formula evaluation within the Itonami formula engine, defining allowed functions, coercion policies, and error handling.';
     displayName: 'Formula Engine Rule';
     icon: {
       type: 'blueprint';
@@ -139,13 +167,13 @@ export interface FormulaEngineRule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      referencedRules: $ObjectMetadata.Link<CellRecord, false>;
+      referencingCell: $ObjectMetadata.Link<CellRecord, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,9 +182,21 @@ export interface FormulaEngineRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Arity'
+       *   display name: 'AllowedFunctions'
        */
-      arity: $PropertyDef<'integer', 'nullable', 'single'>;
+      allowedFunctions: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CoercionEnabled'
+       */
+      coercionEnabled: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -178,15 +218,15 @@ export interface FormulaEngineRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ExecutionMode'
+       *   display name: 'ErrorThreshold'
        */
-      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      errorThreshold: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'FunctionName'
+       *   display name: 'ExecutionMode'
        */
-      functionName: $PropertyDef<'string', 'nullable', 'single'>;
+      executionMode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +236,27 @@ export interface FormulaEngineRule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsNative'
+       *   display name: 'IsActive'
        */
-      isNative: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastEvaluated'
+       *   display name: 'OntologyVerificationState'
        */
-      lastEvaluated: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RuleName'
+       */
+      ruleName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

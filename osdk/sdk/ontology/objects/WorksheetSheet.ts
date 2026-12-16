@@ -18,30 +18,39 @@ import type {
 
 export namespace WorksheetSheet {
   export type PropertyKeys =
-    | 'columnExtent'
+    | 'canonicalTargetId'
+    | 'cellCount'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isVisible'
-    | 'rowExtent'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sheetIndex'
     | 'sheetName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly childSheets: $SingleLinkAccessor<WorkbookDocument>;
-    readonly parentSheet: CellRecord.ObjectSet;
+    readonly cellRecords: CellRecord.ObjectSet;
+    readonly parentWorkbook: $SingleLinkAccessor<WorkbookDocument>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ColumnExtent'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly columnExtent: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CellCount'
+     */
+    readonly cellCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -81,9 +90,21 @@ export namespace WorksheetSheet {
     /**
      *   property status: active
      *
-     *   display name: 'RowExtent'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly rowExtent: $PropType['integer'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SheetIndex'
+     */
+    readonly sheetIndex: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +153,7 @@ export interface WorksheetSheet extends $ObjectTypeDefinition {
     strictProps: WorksheetSheet.StrictProps;
     requiredProps: 'entityId';
     apiName: 'WorksheetSheet';
-    description: 'An individual sheet within a workbook containing cell data and formatting.';
+    description: 'An individual sheet within a WorkbookDocument, holding cell records and participating in formula evaluation.';
     displayName: 'Worksheet Sheet';
     icon: {
       type: 'blueprint';
@@ -141,14 +162,14 @@ export interface WorksheetSheet extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      childSheets: $ObjectMetadata.Link<WorkbookDocument, false>;
-      parentSheet: $ObjectMetadata.Link<CellRecord, true>;
+      cellRecords: $ObjectMetadata.Link<CellRecord, true>;
+      parentWorkbook: $ObjectMetadata.Link<WorkbookDocument, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -157,9 +178,15 @@ export interface WorksheetSheet extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ColumnExtent'
+       *   display name: 'CanonicalTargetId'
        */
-      columnExtent: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CellCount'
+       */
+      cellCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,9 +226,21 @@ export interface WorksheetSheet extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RowExtent'
+       *   display name: 'OntologyVerificationState'
        */
-      rowExtent: $PropertyDef<'integer', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SheetIndex'
+       */
+      sheetIndex: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-xlsx under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,20 +128,22 @@ export const objWorkbookDocument = defineObject({
   apiName: "WorkbookDocument",
   displayName: "Workbook Document",
   pluralDisplayName: "Workbook Documents",
-  description: "A top-level XLSX workbook artifact containing one or more sheets and metadata.",
+  description: "A top-level XLSX workbook artifact managed by the Itonami editor, containing one or more worksheets and governed by validation and execution-mode policies.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    fileName: str(),
+    documentName: str(),
     sheetCount: int(),
-    lastModified: ts(),
-    isLocked: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    statusLabel: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,20 +153,23 @@ export const objWorksheetSheet = defineObject({
   apiName: "WorksheetSheet",
   displayName: "Worksheet Sheet",
   pluralDisplayName: "Worksheet Sheets",
-  description: "An individual sheet within a workbook containing cell data and formatting.",
+  description: "An individual sheet within a WorkbookDocument, holding cell records and participating in formula evaluation.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     sheetName: str(),
-    rowExtent: int(),
-    columnExtent: int(),
+    sheetIndex: int(),
     isVisible: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    cellCount: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -130,21 +179,25 @@ export const objCellRecord = defineObject({
   apiName: "CellRecord",
   displayName: "Cell Record",
   pluralDisplayName: "Cell Records",
-  description: "A single cell within a worksheet holding a value, formula, or comment.",
+  description: "A single cell within a WorksheetSheet, storing its value, type, formatting, and formula reference.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     cellReference: str(),
-    rawValue: str(),
-    formulaText: str(),
-    computedValue: dbl(),
-    hasComment: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    rowIndex: int(),
+    columnIndex: int(),
+    cellValue: str(),
+    numericValue: dbl(),
+    hasFormula: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -154,20 +207,24 @@ export const objFormulaEngineRule = defineObject({
   apiName: "FormulaEngineRule",
   displayName: "Formula Engine Rule",
   pluralDisplayName: "Formula Engine Rules",
-  description: "A rule or function definition within the formula evaluation engine.",
+  description: "A rule governing formula evaluation within the Itonami formula engine, defining allowed functions, coercion policies, and error handling.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    functionName: str(),
-    arity: int(),
-    isNative: bool(),
-    lastEvaluated: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    ruleName: str(),
+    allowedFunctions: str(),
+    coercionEnabled: bool(),
+    errorThreshold: dbl(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -177,20 +234,24 @@ export const objOoxmlArtifact = defineObject({
   apiName: "OoxmlArtifact",
   displayName: "OOXML Artifact",
   pluralDisplayName: "OOXML Artifacts",
-  description: "An Open Office XML package artifact parsed from the XLSX binary structure.",
+  description: "A parsed OOXML (Office Open XML) artifact produced during XLSX import or export, containing structural metadata about the source file.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    partName: str(),
-    contentType: str(),
-    byteSize: int(),
-    parseTimestamp: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceFilename: str(),
+    fileSizeBytes: int(),
+    parseStatus: str(),
+    sharedStringsCount: int(),
+    parsedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -200,20 +261,25 @@ export const objEditorSession = defineObject({
   apiName: "EditorSession",
   displayName: "Editor Session",
   pluralDisplayName: "Editor Sessions",
-  description: "A user editing session tracking state, selection, and clipboard operations.",
+  description: "An active editing session bound to a WorkbookDocument, tracking user interaction state, clipboard operations, and undo/redo history.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     sessionToken: str(),
-    activeCellRange: str(),
-    clipboardPayload: str(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    activeCellReference: str(),
+    selectionRange: str(),
+    clipboardActive: bool(),
+    undoDepth: int(),
+    startedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -224,28 +290,37 @@ export const linkWorkbookContainsSheet = defineLink({
   one: {
     object: objWorkbookDocument,
     metadata: {
-      apiName: "parentWorkbook",
-      displayName: "parentWorkbook",
-      pluralDisplayName: "parentWorkbook",
+      apiName: "sheetRecords",
+      displayName: "sheetRecords",
+      pluralDisplayName: "sheetRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objWorksheetSheet,
     metadata: {
-      apiName: "childSheets",
-      displayName: "childSheets",
-      pluralDisplayName: "childSheets",
+      apiName: "parentWorkbook",
+      displayName: "parentWorkbook",
+      pluralDisplayName: "parentWorkbook",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSheetContainsCell = defineLink({
-  apiName: "sheetContainsCell",
+export const linkSheetHoldsCell = defineLink({
+  apiName: "sheetHoldsCell",
   one: {
     object: objWorksheetSheet,
+    metadata: {
+      apiName: "cellRecords",
+      displayName: "cellRecords",
+      pluralDisplayName: "cellRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objCellRecord,
     metadata: {
       apiName: "parentSheet",
       displayName: "parentSheet",
@@ -253,58 +328,26 @@ export const linkSheetContainsCell = defineLink({
       visibility: "NORMAL",
     },
   },
-  toMany: {
-    object: objCellRecord,
-    metadata: {
-      apiName: "childCells",
-      displayName: "childCells",
-      pluralDisplayName: "childCells",
-      visibility: "NORMAL",
-    },
-  },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCellReferencesFormula = defineLink({
-  apiName: "cellReferencesFormula",
+export const linkCellReferencesRule = defineLink({
+  apiName: "cellReferencesRule",
   one: {
     object: objCellRecord,
     metadata: {
-      apiName: "referencingCell",
-      displayName: "referencingCell",
-      pluralDisplayName: "referencingCell",
+      apiName: "appliedRules",
+      displayName: "appliedRules",
+      pluralDisplayName: "appliedRules",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objFormulaEngineRule,
     metadata: {
-      apiName: "referencedRules",
-      displayName: "referencedRules",
-      pluralDisplayName: "referencedRules",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkWorkbookParsedAsOoxml = defineLink({
-  apiName: "workbookParsedAsOoxml",
-  one: {
-    object: objWorkbookDocument,
-    metadata: {
-      apiName: "parentWorkbookViaWorkbookParsedAsOoxml",
-      displayName: "parentWorkbookViaWorkbookParsedAsOoxml",
-      pluralDisplayName: "parentWorkbookViaWorkbookParsedAsOoxml",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objOoxmlArtifact,
-    metadata: {
-      apiName: "parsedParts",
-      displayName: "parsedParts",
-      pluralDisplayName: "parsedParts",
+      apiName: "referencingCell",
+      displayName: "referencingCell",
+      pluralDisplayName: "referencingCell",
       visibility: "NORMAL",
     },
   },
@@ -316,35 +359,104 @@ export const linkSessionEditsWorkbook = defineLink({
   one: {
     object: objEditorSession,
     metadata: {
-      apiName: "editingSession",
-      displayName: "editingSession",
-      pluralDisplayName: "editingSession",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objWorkbookDocument,
-    metadata: {
       apiName: "editedWorkbooks",
       displayName: "editedWorkbooks",
       pluralDisplayName: "editedWorkbooks",
       visibility: "NORMAL",
     },
   },
+  toMany: {
+    object: objWorkbookDocument,
+    metadata: {
+      apiName: "activeSessions",
+      displayName: "activeSessions",
+      pluralDisplayName: "activeSessions",
+      visibility: "NORMAL",
+    },
+  },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkArtifactYieldsWorkbook = defineLink({
+  apiName: "artifactYieldsWorkbook",
+  one: {
+    object: objOoxmlArtifact,
+    metadata: {
+      apiName: "producedWorkbooks",
+      displayName: "producedWorkbooks",
+      pluralDisplayName: "producedWorkbooks",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkbookDocument,
+    metadata: {
+      apiName: "sourceArtifact",
+      displayName: "sourceArtifact",
+      pluralDisplayName: "sourceArtifact",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "itonamiXlsxOntologyToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiXlsxOntologyGovernedRecords",
+      displayName: "itonamiXlsxOntologyGovernedRecords",
+      pluralDisplayName: "itonamiXlsxOntologyGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkbookDocument,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "itonamiXlsxOntologyToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "itonamiXlsxOntologyDomainItems",
+      displayName: "itonamiXlsxOntologyDomainItems",
+      pluralDisplayName: "itonamiXlsxOntologyDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objWorkbookDocument,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionCreateWorkbookDocument = defineCreateObjectAction({
   objectType: objWorkbookDocument,
   apiName: "create-workbook-document",
   displayName: "Create Workbook Document",
-  description: "Instantiate a new workbook document from an uploaded XLSX file or blank template.",
+  description: "Creates a new WorkbookDocument with default validation digest and VALIDATE_ONLY execution mode, optionally seeding initial worksheets.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    fileName: reqStr(),
+    documentName: reqStr(),
     sheetCount: reqInt(),
-    lastModified: reqTs(),
+    statusLabel: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -357,32 +469,13 @@ export const actionUpdateCellValue = defineCreateObjectAction({
   objectType: objCellRecord,
   apiName: "update-cell-value",
   displayName: "Update Cell Value",
-  description: "Set or modify the raw value or formula of a specific cell record.",
+  description: "Updates the cellValue, numericValue, and formulaText of a CellRecord, triggering formula re-evaluation if the cell has a formula.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     cellReference: reqStr(),
-    rawValue: reqStr(),
-    formulaText: reqStr(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionEvaluateFormulaRule = defineCreateObjectAction({
-  objectType: objFormulaEngineRule,
-  apiName: "evaluate-formula-rule",
-  displayName: "Evaluate Formula Rule",
-  description: "Trigger re-evaluation of a formula engine rule and propagate computed values.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    functionName: reqStr(),
-    arity: reqInt(),
-    isNative: reqBool(),
+    rowIndex: reqInt(),
+    columnIndex: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -395,13 +488,32 @@ export const actionParseOoxmlArtifact = defineCreateObjectAction({
   objectType: objOoxmlArtifact,
   apiName: "parse-ooxml-artifact",
   displayName: "Parse OOXML Artifact",
-  description: "Run the OOXML parser on a workbook part to extract structured metadata.",
+  description: "Parses an uploaded XLSX file into an OoxmlArtifact, extracting shared strings, sheet structure, and cell data for downstream workbook creation.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    partName: reqStr(),
-    contentType: reqStr(),
-    byteSize: reqInt(),
+    sourceFilename: reqStr(),
+    fileSizeBytes: reqInt(),
+    parseStatus: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionEvaluateFormulaRule = defineCreateObjectAction({
+  objectType: objFormulaEngineRule,
+  apiName: "evaluate-formula-rule",
+  displayName: "Evaluate Formula Rule",
+  description: "Runs the formula engine against a FormulaEngineRule to validate or execute formula expressions across linked CellRecords.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    ruleName: reqStr(),
+    allowedFunctions: reqStr(),
+    coercionEnabled: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -414,13 +526,13 @@ export const actionActivateEditorSession = defineCreateObjectAction({
   objectType: objEditorSession,
   apiName: "activate-editor-session",
   displayName: "Activate Editor Session",
-  description: "Open or resume an editing session bound to a workbook document.",
+  description: "Creates or reactivates an EditorSession bound to a WorkbookDocument, initializing clipboard state and undo/redo history.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     sessionToken: reqStr(),
-    activeCellRange: reqStr(),
-    clipboardPayload: reqStr(),
+    activeCellReference: reqStr(),
+    selectionRange: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
